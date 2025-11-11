@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beat Procrastination Now</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 24px;
+            padding: 48px;
+            max-width: 650px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .header h1 {
+            color: #1a1a1a;
+            font-size: 36px;
+            margin-bottom: 12px;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 16px;
+            line-height: 1.5;
+        }
+        
+        .form-group {
+            margin-bottom: 28px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 10px;
+            color: #1a1a1a;
+            font-weight: 600;
+            font-size: 15px;
+        }
+        
+        .question-number {
+            color: #667eea;
+            font-size: 18px;
+            margin-right: 8px;
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 15px;
+            transition: all 0.3s;
+            font-family: inherit;
+            background: white;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 110px;
+        }
+        
+        .commitment-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 12px;
+        }
+        
+        .commitment-option {
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 24px 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+        }
+        
+        .commitment-option:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+        }
+        
+        .commitment-option.active {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+        
+        .commitment-option .emoji {
+            font-size: 40px;
+            margin-bottom: 8px;
+        }
+        
+        .commitment-option .title {
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 4px;
+            font-size: 16px;
+        }
+        
+        .commitment-option .desc {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .btn-submit {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 18px 32px;
+            border-radius: 12px;
+            font-size: 17px;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s;
+            margin-top: 12px;
+        }
+        
+        .btn-submit:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-submit:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .loading-state {
+            display: none;
+            text-align: center;
+            padding: 40px 20px;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 56px;
+            height: 56px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .loading-text {
+            color: #1a1a1a;
+            font-weight: 600;
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+        
+        .loading-subtext {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .alert {
+            margin-top: 20px;
+            padding: 16px 20px;
+            border-radius: 12px;
+            display: none;
+            font-weight: 500;
+        }
+        
+        .alert.success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 2px solid #34d399;
+        }
+        
+        .alert.error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 2px solid #f87171;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 32px 24px;
+            }
+            .commitment-grid {
+                grid-template-columns: 1fr;
+            }
+            .header h1 {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⚡ Beat Procrastination</h1>
+            <p>Your personal anti-procrastination agent. Answer 4 quick questions and get your custom action plan.</p>
+        </div>
+        
+        <form id="mainForm">
+            <div class="form-group">
+                <label>
+                    <span class="question-number">1.</span>
+                    How committed are you to beating procrastination?
+                </label>
+                <div class="commitment-grid">
+                    <div class="commitment-option" data-value="easy">
+                        <div class="emoji">🌱</div>
+                        <div class="title">Easy</div>
+                        <div class="desc">Baby steps</div>
+                    </div>
+                    <div class="commitment-option" data-value="hard">
+                        <div class="emoji">🔥</div>
+                        <div class="title">Hard</div>
+                        <div class="desc">Real change</div>
+                    </div>
+                    <div class="commitment-option" data-value="tryhard">
+                        <div class="emoji">💪</div>
+                        <div class="title">Try Hard</div>
+                        <div class="desc">All in</div>
+                    </div>
+                </div>
+                <input type="hidden" id="commitment" name="commitment" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="task">
+                    <span class="question-number">2.</span>
+                    What task are you procrastinating on?
+                </label>
+                <input 
+                    type="text" 
+                    id="task" 
+                    name="task" 
+                    required 
+                    placeholder="e.g., Starting my business, writing my thesis, going to gym..."
+                >
+            </div>
+            
+            <div class="form-group">
+                <label for="reason">
+                    <span class="question-number">3.</span>
+                    Why do you keep putting it off?
+                </label>
+                <textarea 
+                    id="reason" 
+                    name="reason" 
+                    required 
+                    placeholder="Be honest... Fear of failure? Overwhelmed? Don't know where to start?"
+                ></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="timeline">
+                    <span class="question-number">4.</span>
+                    When do you want to see progress?
+                </label>
+                <select id="timeline" name="timeline" required>
+                    <option value="">Choose your deadline...</option>
+                    <option value="1 week">This Week (7 days)</option>
+                    <option value="2 weeks">2 Weeks</option>
+                    <option value="1 month">1 Month</option>
+                    <option value="3 months">3 Months</option>
+                    <option value="6 months">6 Months</option>
+                </select>
+            </div>
+            
+            <button type="submit" class="btn-submit">
+                🚀 Generate My Action Plan
+            </button>
+        </form>
+        
+        <div class="loading-state" id="loadingState">
+            <div class="spinner"></div>
+            <div class="loading-text">Creating your personalized plan...</div>
+            <div class="loading-subtext">This takes about 15 seconds</div>
+        </div>
+        
+        <div class="alert" id="alertBox"></div>
+    </div>
+
+    <script>
+        // Commitment selection handler
+        const commitmentOptions = document.querySelectorAll('.commitment-option');
+        const commitmentInput = document.getElementById('commitment');
+        
+        commitmentOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                commitmentOptions.forEach(opt => opt.classList.remove('active'));
+                option.classList.add('active');
+                commitmentInput.value = option.dataset.value;
+            });
+        });
+
+        // Form submission handler
+        document.getElementById('mainForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const form = e.target;
+            const submitBtn = form.querySelector('.btn-submit');
+            const loadingState = document.getElementById('loadingState');
+            const alertBox = document.getElementById('alertBox');
+            
+            // Get form values
+            const commitment = document.getElementById('commitment').value;
+            const task = document.getElementById('task').value;
+            const reason = document.getElementById('reason').value;
+            const timeline = document.getElementById('timeline').value;
+            
+            if (!commitment) {
+                showAlert('Please select your commitment level!', 'error');
+                return;
+            }
+            
+            // Show loading state
+            form.style.display = 'none';
+            loadingState.style.display = 'block';
+            alertBox.style.display = 'none';
+            
+            try {
+                // Generate the plan content directly
+                const planContent = generatePlan(commitment, task, reason, timeline);
+                
+                // Create HTML file with QR code
+                const htmlContent = createHTMLPlan(planContent, commitment, task);
+                
+                // Download the file
+                downloadFile(htmlContent, `Beat_Procrastination_${commitment.toUpperCase()}.html`);
+                
+                // Show success message
+                form.style.display = 'block';
+                loadingState.style.display = 'none';
+                showAlert('✅ Success! Your plan has been downloaded. Check your downloads folder!', 'success');
+                
+                // Reset form
+                form.reset();
+                commitmentOptions.forEach(opt => opt.classList.remove('active'));
+                
+            } catch (error) {
+                console.error('Error:', error);
+                form.style.display = 'block';
+                loadingState.style.display = 'none';
+                showAlert('❌ Something went wrong. Please try again.', 'error');
+            }
+        });
+        
+        function generatePlan(commitment, task, reason, timeline) {
+            const plans = {
+                easy: `
+# 🎯 Your Anti-Procrastination Action Plan
+
+## Your Challenge
+You're struggling with: **${task}**
+
+The reason you've been putting it off is: ${reason}
+
+Don't worry - we're starting with the easiest possible approach. No pressure, just progress.
+
+## Why This Matters
+Every day you delay is another day you're not living the life you want. Starting is the hardest part, but once you do, momentum builds naturally. This isn't about being perfect - it's about being better than yesterday.
+
+## The Root Cause
+${reason.toLowerCase().includes('fear') ? 
+    'Fear is normal. It means you care. The key is to make the first step so small that fear has nothing to grab onto.' :
+reason.toLowerCase().includes('overwhelm') ?
+    'Feeling overwhelmed usually means you\'re looking at the whole mountain instead of the next step. We\'ll break this down into bite-sized pieces.' :
+    'Procrastination is often about avoiding discomfort. The trick is to make starting more comfortable than continuing to avoid it.'}
+
+## Your Action Plan (Easy Mode)
+
+### Week 1: Get Started (Zero Pressure)
+- **Day 1-2**: Spend just 5 minutes exploring your task. Don't actually do it, just look at it. Write down what needs to happen.
+- **Day 3-4**: Do the absolute smallest possible action related to your task. 10 minutes max.
+- **Day 5-7**: Repeat that small action. That's it. No more, no less.
+
+### Ongoing Habits (Choose 2-3)
+- Set a daily 15-minute timer for your task
+- Tell one person about your tiny progress each day
+- Reward yourself after completing your small action
+- Keep a simple checklist on your phone
+
+## Beat the Resistance
+1. **When you don't feel like starting**: Tell yourself "I'll just do 5 minutes." Usually you'll continue once you start.
+2. **When it feels too big**: Ask "What's the smallest possible step?" Then do only that.
+3. **When you feel stuck**: Change your location. Sometimes a new environment breaks the pattern.
+
+## Accountability Check-ins
+- End of Week 1: Did you do something (anything!) related to your task?
+- End of Week 2: Are you building a tiny daily habit?
+
+## Emergency Protocol
+**When you feel like giving up:**
+1. Remember why you started - write down 3 reasons this matters to you
+2. Lower the bar even more - can you do just 2 minutes today?
+3. Talk to someone supportive about how you're feeling
+
+## Your Win Condition
+By **${timeline}**, you will have:
+- Built a consistent small habit around your task
+- Reduced the anxiety/resistance you feel when thinking about it
+- Made measurable progress, even if it's small
+
+---
+
+**Remember**: You don't need to be motivated to start. You need to start to get motivated. 💚
+`,
+                hard: `
+# 🎯 Your Anti-Procrastination Action Plan
+
+## Your Challenge
+You're ready to tackle: **${task}**
+
+You've identified that: ${reason}
+
+Great news - you're committed to real change. This plan will push you, but it's designed for someone who's serious about results.
+
+## Why This Matters
+Every moment you spend procrastinating is a moment stolen from your future self. You've been thinking about this long enough. It's time to execute. The discomfort of taking action is temporary, but the regret of inaction lasts forever.
+
+## The Root Cause
+${reason.toLowerCase().includes('fear') ? 
+    'Fear loses its power the moment you face it. Each action you take builds courage. You\'re going to train yourself to act despite fear.' :
+reason.toLowerCase().includes('overwhelm') ?
+    'Overwhelm happens when you lack clarity. This plan gives you clarity. Follow it step by step and overwhelm disappears.' :
+    'Your brain is protecting you from discomfort, but growth lives outside comfort. Time to rewire those patterns through consistent action.'}
+
+## Your Action Plan (Hard Mode)
+
+### Week 1: Foundation Building
+- **Daily**: 45 minutes of focused work on your task (no exceptions)
+- **Morning routine**: Review your task goals before anything else
+- **Evening routine**: Log what you accomplished and plan tomorrow
+
+### Week 2-4: Momentum Phase
+- **Daily**: Increase to 90 minutes of focused work
+- **Weekly review**: Every Sunday, assess progress and adjust tactics
+- **Accountability**: Share your progress with someone every Friday
+
+### Daily Non-Negotiables
+1. Wake up at the same time every day
+2. Complete your task work before checking email/social media
+3. No excuses - sick, tired, busy doesn't matter. Do something.
+4. Track your time spent on task (aim for ${timeline === '1 week' ? '5' : '10'}+ hours/week)
+5. Read/learn about your task area for 20 minutes daily
+
+## Beat the Resistance
+1. **When motivation drops**: Remember that discipline beats motivation. Do it because you committed, not because you feel like it.
+2. **When you hit obstacles**: Problem-solve immediately. Don't use problems as excuses to stop.
+3. **When you want to quit**: Look at your progress tracker. You've come too far to stop now.
+4. **When you feel tired**: Do it anyway. Energy follows action, not the other way around.
+
+## Accountability Check-ins
+- **Daily**: Check off your 90-minute work session
+- **Weekly**: Measure tangible progress (what did you complete?)
+- **Bi-weekly**: Adjust your strategy based on what's working
+
+## Emergency Protocol
+**When you feel like giving up:**
+1. Do 10 push-ups or burpees to reset your mental state
+2. Review your "why" - write down 5 reasons you MUST succeed at this
+3. Commit to just 25 minutes right now using the Pomodoro technique
+4. Call your accountability partner
+
+## Your Win Condition
+By **${timeline}**, you will have:
+- Completed [specific milestone related to ${task}]
+- Established an unbreakable daily work habit
+- Built momentum that makes continuing easier than stopping
+- Proven to yourself that you can follow through
+
+---
+
+**Remember**: Procrastination dies when action becomes automatic. You're building that automation now. 🔥
+`,
+                tryhard: `
+# 🎯 Your Anti-Procrastination Action Plan
+
+## Your Challenge
+You're going ALL IN on: **${task}**
+
+Your reason for procrastinating: ${reason}
+
+This ends NOW. No more excuses. No more delays. You chose Try Hard mode because you're ready to transform. Let's go.
+
+## Why This Matters
+You know why this matters. You've known for a while. The question isn't "why" anymore - it's "when." The answer is NOW. Every day you've procrastinated has prepared you for this moment. Time to execute with extreme prejudice.
+
+## The Root Cause
+${reason.toLowerCase().includes('fear') ? 
+    'Fear is your mind trying to keep you safe. But safety doesn\'t build empires. You\'re going to use fear as fuel. Every time you feel it, you act harder.' :
+reason.toLowerCase().includes('overwhelm') ?
+    'Overwhelm is analysis paralysis. In Try Hard mode, we bias toward action. Imperfect action beats perfect planning every time.' :
+    'Your subconscious has been running the show. Time to take control. You\'re going to reprogram your brain through relentless, consistent action.'}
+
+## Your Action Plan (Try Hard Mode)
+
+### Intensive 30-Day Transformation
+
+#### Week 1: Shock the System
+- **Daily Schedule**:
+  - 5:00 AM: Wake up, cold shower, review goals
+  - 5:30 AM - 8:00 AM: Deep work session #1 (2.5 hours on task)
+  - 12:00 PM - 2:00 PM: Deep work session #2 (2 hours on task)
+  - 7:00 PM - 8:30 PM: Deep work session #3 (1.5 hours on task)
+  - 9:00 PM: Review day, plan tomorrow, journal learnings
+
+- **Rules**: 
+  - Zero social media except for work purposes
+  - No TV/Netflix/YouTube for entertainment
+  - Phone in airplane mode during work sessions
+
+#### Week 2-4: No Mercy Protocol
+- Maintain 6+ hours daily of focused work on your task
+- Weekly accountability: Post progress publicly or to accountability partner
+- Identify bottlenecks daily and eliminate them ruthlessly
+- Learn from others who've succeeded at similar tasks (1 hour daily research)
+
+### Daily Disciplines (Non-Negotiable)
+1. **Morning Victory**: Complete 1 hour of task work before 7 AM
+2. **Time blocking**: Every hour scheduled, no gaps for procrastination
+3. **Score your day**: Rate your productivity 1-10 each night
+4. **Physical activity**: 30-60 minutes daily (energy = productivity)
+5. **Environment control**: Remove all distractions from workspace
+6. **Accountability**: Daily check-in with accountability partner
+7. **Progress tracking**: Quantify your progress every single day
+8. **Learning**: Study your field/task for 30-60 min daily
+
+### Accountability Measures
+- Share your daily progress on social media or with accountability group
+- If you miss a day, you owe $50 to a charity (set this up now)
+- Weekly video update to someone who will hold you accountable
+- Public commitment post about your ${timeline} goal
+
+## Beat the Resistance
+1. **When you don't want to do it**: Do it anyway. Feelings are irrelevant. Commitments are everything.
+2. **When it gets hard**: Remember that "hard" is where growth happens. Lean into difficulty.
+3. **When you're tired**: Coffee, cold water, movement. Then back to work.
+4. **When distractions call**: Ask yourself "Is this who I want to be?" Then get back to work.
+
+## Accountability Check-ins
+- **Daily**: Log hours worked, progress made, obstacles faced
+- **Weekly**: Full review - what's working, what's not, what needs to change
+- **Bi-weekly**: Assess if you're on track for your ${timeline} goal
+
+## Emergency Protocol
+**When you feel like giving up:**
+1. Remember: Quitting is permanent. Push through this moment and it passes.
+2. Do 50 burpees to reset your mind and prove you can do hard things
+3. Read your original commitment and why this matters
+4. Call your accountability partner immediately
+5. Commit to just ONE more hour. After that, reassess.
+
+## Your Win Condition
+By **${timeline}**, you will have:
+- Completed ${task} or made massive, undeniable progress
+- Transformed your identity from "someone who procrastinates" to "someone who executes"
+- Built an ironclad work ethic that serves you for life
+- Proven you can do whatever you set your mind to
+
+---
+
+**Remember**: Excellence is a habit. You're not trying to be perfect - you're training yourself to be unstoppable. The old you dies today. The new you is already executing. 💪🔥
+
+**GO. NOW.**
+`
+            };
+            
+            return plans[commitment] || plans.easy;
+        }
+        
+        function createHTMLPlan(planContent, commitment, task) {
+            const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent('https://claude.ai/new')}`;
+            
+            return `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Anti-Procrastination Plan</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            line-height: 1.7;
+            color: #1a1a1a;
+            background: #f8f9fa;
+        }
+        .plan-container {
+            background: white;
+            border-radius: 16px;
+            padding: 48px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.07);
+        }
+        h1 {
+            color: #667eea;
+            border-bottom: 4px solid #667eea;
+            padding-bottom: 16px;
+            font-size: 36px;
+            margin-bottom: 20px;
+        }
+        h2 {
+            color: #333;
+            margin-top: 36px;
+            margin-bottom: 16px;
+            font-size: 26px;
+        }
+        h3 {
+            color: #555;
+            margin-top: 24px;
+            margin-bottom: 12px;
+            font-size: 20px;
+        }
+        h4 {
+            color: #666;
+            margin-top: 20px;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+        p {
+            margin: 12px 0;
+        }
+        ul, ol {
+            margin: 16px 0;
+            padding-left: 24px;
+        }
+        li {
+            margin: 10px 0;
+        }
+        strong {
+            color: #667eea;
+            font-weight: 700;
+        }
+        hr {
+            margin: 40px 0;
+            border: none;
+            border-top: 2px solid #e5e7eb;
+        }
+        .qr-section {
+            text-align: center;
+            margin-top: 48px;
+            padding: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 16px;
+            color: white;
+        }
+        .qr-section h2 {
+            color: white;
+            margin-top: 0;
+        }
+        .qr-section img {
+            margin: 24px auto;
+            border: 4px solid white;
+            border-radius: 12px;
+            display: block;
+            max-width: 300px;
+        }
+        .qr-section p {
+            font-size: 16px;
+            margin: 16px 0;
+        }
+        @media print {
+            body {
+                background: white;
+            }
+            .plan-container {
+                box-shadow: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="plan-container">
+        ${planContent.split('\n').map(line => {
+            line = line.trim();
+            if (!line) return '';
+            if (line.startsWith('# ')) return '<h1>' + line.substring(2) + '</h1>';
+            if (line.startsWith('## ')) return '<h2>' + line.substring(3) + '</h2>';
+            if (line.startsWith('### ')) return '<h3>' + line.substring(4) + '</h3>';
+            if (line.startsWith('#### ')) return '<h4>' + line.substring(5) + '</h4>';
+            if (line.startsWith('- ')) return '<ul><li>' + line.substring(2) + '</li></ul>';
+            if (line.match(/^\d+\. /)) return '<ol><li>' + line.replace(/^\d+\. /, '') + '</li></ol>';
+            if (line === '---') return '<hr>';
+            if (line.startsWith('**') && line.endsWith('**')) {
+                return '<p><strong>' + line.slice(2, -2) + '</strong></p>';
+            }
+            return '<p>' + line + '</p>';
+        }).join('\n')}
+        
+        <div class="qr-section">
+            <h2>📱 Need Support? Scan This QR Code</h2>
+            <img src="${qrCodeUrl}" alt="QR Code to Chat with Claude" />
+            <p><strong>Connects you directly to Claude for:</strong></p>
+            <p>✓ Instant motivation when you're struggling<br>
+            ✓ Plan adjustments based on your progress<br>
+            ✓ Overcoming specific obstacles<br>
+            ✓ Accountability and encouragement</p>
+        </div>
+    </div>
+</body>
+</html>`;
+        }
+        
+        function downloadFile(content, filename) {
+            const blob = new Blob([content], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+        
+        function showAlert(message, type) {
+            const alertBox = document.getElementById('alertBox');
+            alertBox.textContent = message;
+            alertBox.className = `alert ${type}`;
+            alertBox.style.display = 'block';
+            
+            if (type === 'success') {
+                setTimeout(() => {
+                    alertBox.style.display = 'none';
+                }, 8000);
+            }
+        }
+    </script>
+</body>
+</html>
